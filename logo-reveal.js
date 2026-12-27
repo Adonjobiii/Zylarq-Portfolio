@@ -302,6 +302,7 @@ function buildTargets(font) {
 
 // Sequence Controller
 const introAudio = new Audio('music/intro.mp3');
+introAudio.preload = 'none';
 introAudio.volume = 0.6; // Set to a nice background pace volume
 
 function setTargetForGroup(groupIndex, targetArray) {
