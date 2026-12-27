@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZYLARQ | Admin Console</title>
+    <link rel="icon" type="image/png" href="favicon.png?v=3">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050508;
+            --panel: rgba(10, 19, 41, 0.72);
+            --border: rgba(0, 140, 255, 0.25);
+            --accent: #008cff;
+            --text: #eef4ff;
+            --muted: #8fa3c4;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: radial-gradient(circle at top right, #0a1938 0%, var(--bg) 55%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+        .mono { font-family: 'Space Mono', monospace; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .brand { font-size: 1.4rem; font-weight: 800; letter-spacing: 3px; color: #fff; }
+        .brand span { color: var(--accent); }
+        .nav-links { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+        .btn {
+            background: rgba(0, 140, 255, 0.12);
+            color: #fff;
+            border: 1px solid var(--border);
+            padding: 0.6rem 1.1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Space Mono', monospace;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+        .btn:hover { background: var(--accent); border-color: var(--accent); }
+        .btn-danger { border-color: rgba(255, 75, 75, 0.4); background: rgba(255, 75, 75, 0.1); }
+        .btn-danger:hover { background: #e03e3e; border-color: #e03e3e; }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+            margin-bottom: 1.5rem;
+        }
+        .card h2 { font-size: 1.2rem; margin-bottom: 1rem; letter-spacing: 1px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+        .stat-box { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 1.2rem; }
+        .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; }
+        .stat-value { font-size: 1.8rem; font-weight: 800; margin-top: 0.4rem; color: var(--accent); }
+
+        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem 0.9rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(5, 5, 8, 0.8);
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.95rem;
+        }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { text-align: left; padding: 0.85rem 0.75rem; border-bottom: 1px solid rgba(255,255,255,0.08); font-size: 0.92rem; }
+        th { color: var(--muted); font-family: 'Space Mono', monospace; font-size: 0.78rem; text-transform: uppercase; }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            background: rgba(0, 140, 255, 0.18);
+            color: #7cc4ff;
+            font-family: 'Space Mono', monospace;
+        }
+        #login-screen { max-width: 400px; margin: 12vh auto; text-align: center; }
+        #dashboard { display: none; }
+        .note { font-size: 0.85rem; color: var(--muted); margin-top: 0.75rem; }
+    </style>
+</head>
+<body>
+    <div id="login-screen" class="card">
+        <div class="brand" style="margin-bottom: 0.5rem;">ZYLARQ <span>ADMIN</span></div>
+        <p class="note" style="margin-bottom: 1.5rem;">Enter admin passcode to access the console.</p>
+        <form id="login-form">
+            <input type="password" id="passcode" placeholder="Passcode (default: zylarq2026)" required style="margin-bottom: 1rem;">
+            <button type="submit" class="btn" style="width: 100%;">Unlock Console</button>
+        </form>
+        <p id="login-error" class="note" style="color: #ff6b6b; display: none;">Invalid passcode.</p>
+    </div>
+
+    <div id="dashboard" class="container">
+        <header>
+            <div class="brand">ZYLARQ <span>ADMIN CONSOLE</span></div>
+            <div class="nav-links">
+                <a href="index.html" class="btn">Intro Reveal</a>
+                <a href="portfolio.html" class="btn">Portfolio</a>
+                <button class="btn btn-danger" onclick="logout()">Lock</button>
+            </div>
+        </header>
+
+        <div class="grid">
+            <div class="stat-box">
+                <div class="stat-label mono">Total Projects</div>
+                <div class="stat-value" id="stat-projects">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label mono">Collaborations</div>
+                <div class="stat-value" id="stat-collabs">1</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label mono">Contact Endpoint</div>
+                <div class="stat-value" style="font-size: 1rem; margin-top: 0.8rem;">Web3Forms Active</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Add Portfolio Item</h2>
+            <form id="item-form">
+                <div class="form-grid">
+                    <input type="text" id="item-title" placeholder="Project / Partner Name" required>
+                    <select id="item-category">
+                        <option value="Website">Website</option>
+                        <option value="Software">Software</option>
+                        <option value="Personalized">Personalized</option>
+                        <option value="Collaboration">Collaboration</option>
+                    </select>
+                    <input type="url" id="item-url" placeholder="https://example.com (optional)">
+                </div>
+                <textarea id="item-desc" rows="2" placeholder="Short description..." required style="margin-bottom: 1rem;"></textarea>
+                <button type="submit" class="btn">Save Item</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+                <h2 style="margin-bottom: 0;">Managed Items</h2>
+                <button class="btn" onclick="exportJson()">Export JSON</button>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="items-table"></tbody>
+            </table>
+            <p class="note">Note: Data is stored locally in your browser (localStorage). Export JSON to back up or sync changes into portfolio.html.</p>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_PASS = 'zylarq2026';
+        const STORAGE_KEY = 'zylarq_admin_items';
+
+        const defaultItems = [
+            { title: 'IU Systems', category: 'Collaboration', url: 'https://www.iu-systems.com/', desc: 'I ≠ U App Solutions & Systems — UI/UX, web apps, and ERPNext/n8n/Mautic integrations.' },
+            { title: 'DeltaVortex', category: 'Website', url: '', desc: 'High-performance cyber-aesthetic protein bar website (Coming Soon).' },
+            { title: 'TRaKMyMnY', category: 'Software', url: '', desc: 'Personal finance & expense tracking software.' }
+        ];
+
+        function getItems() {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(defaultItems));
+                return defaultItems;
+            }
+            return JSON.parse(raw);
+        }
+
+        function saveItems(items) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+            renderItems();
+        }
+
+        function renderItems() {
+            const items = getItems();
+            const tbody = document.getElementById('items-table');
+            tbody.innerHTML = '';
+            let collabs = 0;
+            items.forEach((item, idx) => {
+                if (item.category === 'Collaboration') collabs++;
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${item.title}</strong>${item.url ? `<br><a href="${item.url}" target="_blank" style="color:#7cc4ff;font-size:0.8rem;">${item.url}</a>` : ''}</td>
+                    <td><span class="badge">${item.category}</span></td>
+                    <td>${item.desc}</td>
+                    <td><button class="btn btn-danger" onclick="deleteItem(${idx})">Delete</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+            document.getElementById('stat-projects').textContent = items.length;
+            document.getElementById('stat-collabs').textContent = collabs;
+        }
+
+        window.deleteItem = function(idx) {
+            const items = getItems();
+            items.splice(idx, 1);
+            saveItems(items);
+        };
+
+        window.exportJson = function() {
+            const blob = new Blob([JSON.stringify(getItems(), null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'zylarq-portfolio-data.json';
+            a.click();
+        };
+
+        document.getElementById('item-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const items = getItems();
+            items.unshift({
+                title: document.getElementById('item-title').value.trim(),
+                category: document.getElementById('item-category').value,
+                url: document.getElementById('item-url').value.trim(),
+                desc: document.getElementById('item-desc').value.trim()
+            });
+            saveItems(items);
+            e.target.reset();
+        });
+
+        function showDashboard() {
+            document.getElementById('login-screen').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            renderItems();
+        }
+
+        window.logout = function() {
+            sessionStorage.removeItem('zylarq_admin_auth');
+            location.reload();
+        };
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (document.getElementById('passcode').value === DEFAULT_PASS) {
+                sessionStorage.setItem('zylarq_admin_auth', '1');
+                showDashboard();
+            } else {
+                document.getElementById('login-error').style.display = 'block';
+            }
+        });
+
+        if (sessionStorage.getItem('zylarq_admin_auth') === '1') {
+            showDashboard();
+        }
+    </script>
+</body>
+</html>
